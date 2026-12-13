@@ -1,0 +1,20 @@
+# Java build output and JVM crash logs
+*.class
+.gradle/
+build/
+out/
+target/
+hs_err_pid*.log
+replay_pid*.log
+
+# Local IDE files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
