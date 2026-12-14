@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: audit
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: audit
+    ports:
+      - "127.0.0.1:${AUDIT_DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "audit", "-d", "audit"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  audit-service:
+    profiles: ["container"]
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AUDIT_JWT_KEY: ${AUDIT_JWT_KEY:-}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/audit?connectTimeout=2&socketTimeout=5
+    ports:
+      - "127.0.0.1:${AUDIT_HTTP_PORT:-8080}:8080"

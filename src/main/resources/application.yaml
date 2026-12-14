@@ -1,0 +1,16 @@
+spring:
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:${AUDIT_DB_PORT:5432}/audit?connectTimeout=2&socketTimeout=5
+    username: audit
+    password: audit
+    hikari:
+      connection-timeout: 2000
+  sql:
+    init:
+      mode: always
+
+audit:
+  jwt-key: ${AUDIT_JWT_KEY}
