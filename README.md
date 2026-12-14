@@ -41,10 +41,10 @@ docker compose up -d --build audit-service
 
 The API listens at `http://localhost:8080`. Use `docker compose logs audit-service` to check for Tomcat's startup message. PostgreSQL listens on `127.0.0.1:5432`. To override the host ports, set `AUDIT_HTTP_PORT` or `AUDIT_DB_PORT` before starting Compose.
 
-**Maven in a second PowerShell window.** Open the repository root in that window. Run this command, then paste the signing key printed by the first block and press Enter.
+**Maven in a second PowerShell window.** Open the repository root in that window. Replace the placeholder below with the signing key printed in the first window, keep the single quotes, and run the edited command.
 
 ```powershell
-$env:AUDIT_JWT_KEY = Read-Host 'Paste the signing key from the first window'
+$env:AUDIT_JWT_KEY = '<paste the key from the first window>'
 ```
 
 In the second window, start PostgreSQL.
