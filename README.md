@@ -6,15 +6,17 @@ A Java 25 and Spring Boot service for the Test Gorilla assessment. It records da
 
 Use JDK 25, Maven, and Docker Compose. Set `JAVA_HOME` and put its `bin` directory on `PATH`. Check that `java --version` and `mvn --version` report Java 25.
 
-In PowerShell, paste the whole block, including the closing brace. The key and both JWTs stay available in that window.
+### Generate the signing key and tokens
+
+In PowerShell, paste the whole block, including the closing brace. The last line prints the signing key, and both JWTs stay available in that window.
 
 ```powershell
 . {
     $env:AUDIT_JWT_KEY = java scripts/DemoToken.java key
     $writeToken = java scripts/DemoToken.java write
     $readToken = java scripts/DemoToken.java read
+    $env:AUDIT_JWT_KEY
 }
-docker compose up -d --build audit-service
 ```
 
 For Bash, run the following.
@@ -23,14 +25,41 @@ For Bash, run the following.
 export AUDIT_JWT_KEY="$(java scripts/DemoToken.java key)"
 WRITE_TOKEN="$(java scripts/DemoToken.java write)"
 READ_TOKEN="$(java scripts/DemoToken.java read)"
+```
+
+Demo JWTs expire after one hour. Reuse the running app's signing key when generating replacements. In PowerShell, type `$writeToken` or `$readToken` to display the JWT.
+
+### Start the service
+
+Choose one of these startup methods.
+
+**Docker Compose.** Run this in the same window where you generated the tokens. Compose passes `AUDIT_JWT_KEY` from that window to Spring Boot.
+
+```bash
 docker compose up -d --build audit-service
 ```
 
 The API listens at `http://localhost:8080`. Use `docker compose logs audit-service` to check for Tomcat's startup message. PostgreSQL listens on `127.0.0.1:5432`. To override the host ports, set `AUDIT_HTTP_PORT` or `AUDIT_DB_PORT` before starting Compose.
 
-To run on the host, start only PostgreSQL with `docker compose up -d --wait postgres`, then run `mvn spring-boot:run` in the shell with `AUDIT_JWT_KEY` set. Run `mvn verify` with PostgreSQL running to execute the integration tests and build the JAR.
+**Maven in a second PowerShell window.** Open the repository root in that window. Run this command, then paste the signing key printed by the first block and press Enter.
 
-Demo JWTs expire after one hour. Reuse the server's signing key when generating replacements. In PowerShell, type `$writeToken` or `$readToken` to display the JWT. If you start Maven in a second window, copy the value of `$env:AUDIT_JWT_KEY` from the first window and set that same variable in the second.
+```powershell
+$env:AUDIT_JWT_KEY = Read-Host 'Paste the signing key from the first window'
+```
+
+In the second window, start PostgreSQL.
+
+```powershell
+docker compose up -d --wait postgres
+```
+
+Once PostgreSQL is healthy, start Spring Boot in the same window.
+
+```powershell
+mvn spring-boot:run
+```
+
+Run `mvn verify` with PostgreSQL running to execute the integration tests and build the JAR.
 
 ## API examples
 
